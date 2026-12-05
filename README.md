@@ -313,62 +313,82 @@ console.log(creator.birthday); // Birth date
       id: 527699,
       title: 'Tenkrát v Hollywoodu',
       year: 2019,
-      colorRating: 'good'
+      type: 'film',
+      colorRating: 'good',
+      notes: []
     },
     {
       id: 362228,
       title: 'Osm hrozných',
       year: 2015,
-      colorRating: 'good'
+      type: 'film',
+      colorRating: 'good',
+      notes: []
     },
     {
       id: 294824,
       title: 'Nespoutaný Django',
       year: 2012,
-      colorRating: 'good'
+      type: 'film',
+      colorRating: 'good',
+      notes: []
     },
     {
       id: 117077,
       title: 'Hanebný pancharti',
       year: 2009,
-      colorRating: 'good'
+      type: 'film',
+      colorRating: 'good',
+      notes: []
     },
     {
       id: 229384,
       title: 'Grindhouse: Auto zabiják',
       year: 2007,
-      colorRating: 'average'
+      type: 'film',
+      colorRating: 'average',
+      notes: []
     },
     {
       id: 178904,
       title: 'Sin City - město hříchu',
       year: 2005,
-      colorRating: 'good'
+      type: 'film',
+      colorRating: 'good',
+      notes: []
     },
     {
       id: 136304,
       title: 'Kill Bill 2',
       year: 2004,
-      colorRating: 'good'
+      type: 'film',
+      colorRating: 'good',
+      notes: []
     },
-    { id: 43483, title: 'Kill Bill', year: 2003, colorRating: 'good' },
+    { id: 43483, title: 'Kill Bill', year: 2003, type: 'film', colorRating: 'good', notes: [] },
     {
       id: 8850,
       title: 'Jackie Brown',
       year: 1997,
-      colorRating: 'good'
+      type: 'film',
+      colorRating: 'good',
+      notes: []
     },
     {
       id: 7743,
       title: 'Čtyři pokoje',
       year: 1995,
-      colorRating: 'good'
+      type: 'film',
+      colorRating: 'good',
+      notes: []
     },
     {
       id: 8852,
       title: 'Pulp Fiction: Historky z podsvětí',
       year: 1994,
-      colorRating: 'good'
+      type: 'film',
+      colorRating: 'good',
+      notes: []
     }
   ]
 }

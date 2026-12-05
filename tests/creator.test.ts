@@ -151,6 +151,56 @@ describe("Creator's films", () => {
     const films = getCreatorFilms(filmsNodeActor) as CSFDCreatorScreening[];
     expect(films[1].year).toEqual<number>(2027);
   });
+
+  test('Type of a film', () => {
+    const films = getCreatorFilms(filmsNodeActor) as CSFDCreatorScreening[];
+    expect(films[0].type).toEqual<string>('film');
+    expect(films[0].notes).toEqual<string[]>([]);
+  });
+
+  test('TV film keeps its type out of the title', () => {
+    const films = getCreatorFilms(filmsNodeActor) as CSFDCreatorScreening[];
+    const film = films.find((f) => f.id === 371388);
+    expect(film?.title).toEqual<string>('Hannibal Post Mortem');
+    expect(film?.type).toEqual<string>('tv-film');
+    expect(film?.notes).toEqual<string[]>([]);
+  });
+
+  test('Series keeps its type out of the title', () => {
+    const films = getCreatorFilms(filmsNodeActor) as CSFDCreatorScreening[];
+    const film = films.find((f) => f.id === 410643);
+    expect(film?.title).toEqual<string>('Pokerfjæs');
+    expect(film?.type).toEqual<string>('series');
+  });
+
+  test('Series with episodes listed under it, archive footage out of the title', () => {
+    const films = getCreatorFilms(filmsNodeActor) as CSFDCreatorScreening[];
+    const film = films.find((f) => f.id === 742448);
+    expect(film?.title).toEqual<string>('Loki');
+    expect(film?.type).toEqual<string>('series');
+    expect(film?.notes).toEqual<string[]>(['archivní záběry']);
+  });
+
+  test('No title carries a label', () => {
+    const films = getCreatorFilms(filmsNodeActor) as CSFDCreatorScreening[];
+    const labelled = films.filter((f) => /(TV film|seriál|studentský film|a\.z\.)$/.test(f.title));
+    expect(labelled).toEqual([]);
+  });
+
+  test('Type and several notes', () => {
+    const el = parse(`
+      <div class="creator-filmography"><section class="updated-box"><table><tbody>
+        <tr>
+          <td class="year">2023</td>
+          <td class="name"><h3 class="film-title-inline"><i class="icon icon-rounded-square red"></i><a href="/film/1461171-zazracna-planeta/prehled/" class="film-title-name">Zázračná planeta</a><span class="film-title-info"><span class="bullet"></span><span class="info">seriál</span> - vypravěč, průvodce</span></h3></td>
+        </tr>
+      </tbody></table></section></div>
+    `);
+    const [film] = getCreatorFilms(el) as CSFDCreatorScreening[];
+    expect(film.title).toEqual<string>('Zázračná planeta');
+    expect(film.type).toEqual<string>('series');
+    expect(film.notes).toEqual<string[]>(['vypravěč', 'průvodce']);
+  });
 });
 
 // composer

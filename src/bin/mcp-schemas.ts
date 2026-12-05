@@ -81,7 +81,11 @@ export const creatorOutput = z.looseObject({
         id: z.number(),
         title: nullish(z.string()),
         year: nullish(z.number()),
-        colorRating: nullish(z.string())
+        type: screening.type,
+        colorRating: nullish(z.string()),
+        notes: nullish(z.array(z.string())).describe(
+          'Notes on the credit, e.g. "archivní záběry" (archive footage), "vypravěč" (narrator)'
+        )
       })
     )
   ).describe('Filmography')

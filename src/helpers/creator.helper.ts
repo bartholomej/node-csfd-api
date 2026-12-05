@@ -1,8 +1,9 @@
 import type { HTMLElement } from 'node-html-parser';
+import { NodeType } from 'node-html-parser';
 import type { CSFDCreatorScreening } from '../dto/creator';
-import type { CSFDColorRating } from '../dto/global';
+import type { CSFDColorRating, CSFDFilmTypes } from '../dto/global';
 import type { CSFDColors } from '../dto/user-ratings';
-import { addProtocol, parseColor, parseDate, parseIdFromUrl } from './global.helper';
+import { addProtocol, parseColor, parseDate, parseFilmType, parseIdFromUrl } from './global.helper';
 
 const getCreatorColorRating = (el: HTMLElement | null): CSFDColorRating => {
   const classes: string[] = el?.classNames.split(' ') ?? [];
@@ -60,14 +61,44 @@ const parseAge = (text: string): number | null => {
 
 const parseBirthPlace = (text: string): string => text.trim().replace(/<br>/g, '').trim();
 
+// "a.z." is abbreviated, its title says "archivní záběry"
+const getCreatorFilmNotes = (info: HTMLElement | null): string[] =>
+  (info?.childNodes ?? [])
+    .map((node) => {
+      if (node.nodeType !== NodeType.ELEMENT_NODE) return node.text;
+      const el = node as HTMLElement;
+      if (el.classList.contains('info') || el.classList.contains('bullet')) return '';
+      return el.attributes.title || el.text;
+    })
+    .join('')
+    .replace(/^\s*-\s*/, '')
+    .split(',')
+    .map((note) => note.trim())
+    .filter(Boolean);
+
 export const getCreatorFilms = (el: HTMLElement | null): CSFDCreatorScreening[] => {
   // Optimization: Use querySelector instead of querySelectorAll(...)[0]
-  const filmNodes = el?.querySelector('.updated-box')?.querySelectorAll('table tr') ?? [];
+  const box = el?.querySelector('.updated-box');
+  const filmNodes = box?.querySelectorAll('table tr') ?? [];
+  const withEpisodes = new Set(
+    (box?.querySelectorAll('tbody[id*="-episodes-"]') ?? []).map((tbody) =>
+      Number(tbody.id.match(/-episodes-(\d+)-/)?.[1])
+    )
+  );
   let yearCache: number | null = null;
 
   const films = filmNodes.map((filmNode) => {
-    const id = getCreatorId(filmNode.querySelector('td.name .film-title-name')?.attributes?.href);
-    const title = filmNode.querySelector('.name')?.text?.trim();
+    const nameNode = filmNode.querySelector('td.name .film-title-name');
+    const id = getCreatorId(nameNode?.attributes?.href);
+    const title = nameNode?.text?.trim();
+    const info = filmNode.querySelector('td.name .film-title-info');
+    const label = info?.querySelector('.info')?.text.trim();
+    // A series with the creator's episodes listed under it has no label
+    const type: CSFDFilmTypes = label
+      ? parseFilmType(label)
+      : withEpisodes.has(id)
+        ? 'series'
+        : 'film';
     const yearText = filmNode.querySelector('.year')?.text?.trim();
     const year = yearText ? +yearText : null;
     const colorRating = getCreatorColorRating(filmNode.querySelector('.name .icon'));
@@ -79,7 +110,7 @@ export const getCreatorFilms = (el: HTMLElement | null): CSFDCreatorScreening[] 
 
     const finalYear = year ?? yearCache;
     if (id != null && title && finalYear != null) {
-      return { id, title, year: finalYear, colorRating };
+      return { id, title, year: finalYear, type, colorRating, notes: getCreatorFilmNotes(info) };
     }
     return null;
   });

@@ -11,4 +11,7 @@ export interface CSFDCreator {
   films: CSFDCreatorScreening[];
 }
 
-export type CSFDCreatorScreening = Omit<CSFDScreening, 'url' | 'type'>;
+export interface CSFDCreatorScreening extends Omit<CSFDScreening, 'url'> {
+  /** ČSFD's notes on the credit, e.g. "archivní záběry", "vypravěč", "průvodce" */
+  notes: string[];
+}
