@@ -291,10 +291,13 @@ const creator = await csfd.creator(2120); // Quentin Tarantino
 
 console.log(creator.name); // Name
 console.log(creator.bio); // Biography
-console.log(creator.films); // Filmography
+console.log(creator.films); // Filmography of the main role
+console.log(creator.filmography.actors); // Filmography of any role
 console.log(creator.birthday); // Birth date
 // ... many more properties, see example
 ```
+
+`films` is the first role on the profile, the creator's main one. `filmography` has every role, keyed like a movie's `creators`: `directors`, `writers`, `actors`, `music`, `cinematography`, `producers`, `filmEditing`, `sound`, `productionDesign`, `costumeDesign`, `makeup`, `casting`, `basedOn`, plus `createdBy` (of a series) and `performers` (appearing as oneself). Each title has its `type` and ČSFD's `notes` on the credit, such as `archivní záběry` (archive footage) or `vypravěč` (narrator).
 
 <details>
   <summary>🔎 Click here to see full result example</summary>
@@ -390,7 +393,32 @@ console.log(creator.birthday); // Birth date
       colorRating: 'good',
       notes: []
     }
-  ]
+  ],
+  filmography: {
+    directors: [
+      // the same as films
+    ],
+    writers: [
+      {
+        id: 527699,
+        title: 'Tenkrát v Hollywoodu',
+        year: 2019,
+        type: 'film',
+        colorRating: 'good',
+        notes: []
+      }
+      // ...
+    ],
+    actors: [
+      // ...
+    ],
+    producers: [
+      // ...
+    ],
+    performers: [
+      // ...
+    ]
+  }
 }
 ```
 

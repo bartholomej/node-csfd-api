@@ -68,6 +68,19 @@ export const movieOutput = z.looseObject({
   ).describe('Season and series an episode or season belongs to')
 });
 
+const creatorFilms = z.array(
+  z.looseObject({
+    id: z.number(),
+    title: nullish(z.string()),
+    year: nullish(z.number()),
+    type: screening.type,
+    colorRating: nullish(z.string()),
+    notes: nullish(z.array(z.string())).describe(
+      'Notes on the credit, e.g. "archivní záběry" (archive footage), "vypravěč" (narrator)'
+    )
+  })
+);
+
 export const creatorOutput = z.looseObject({
   id: z.number(),
   name: nullish(z.string()),
@@ -75,20 +88,12 @@ export const creatorOutput = z.looseObject({
   birthplace: nullish(z.string()),
   age: nullish(z.union([z.number(), z.string()])),
   bio: nullish(z.string()),
-  films: nullish(
-    z.array(
-      z.looseObject({
-        id: z.number(),
-        title: nullish(z.string()),
-        year: nullish(z.number()),
-        type: screening.type,
-        colorRating: nullish(z.string()),
-        notes: nullish(z.array(z.string())).describe(
-          'Notes on the credit, e.g. "archivní záběry" (archive footage), "vypravěč" (narrator)'
-        )
-      })
-    )
-  ).describe('Filmography')
+  films: nullish(creatorFilms).describe("Filmography of the creator's main role"),
+  filmography: nullish(z.record(z.string(), creatorFilms)).describe(
+    'Filmography by role: directors, writers, actors, music, cinematography, producers, ' +
+      'filmEditing, sound, productionDesign, costumeDesign, makeup, casting, basedOn, ' +
+      'createdBy (of a series), performers (appearing as oneself)'
+  )
 });
 
 export const userOutput = z.looseObject({

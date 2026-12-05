@@ -1,6 +1,6 @@
 import type { HTMLElement } from 'node-html-parser';
 import { NodeType } from 'node-html-parser';
-import type { CSFDCreatorScreening } from '../dto/creator';
+import type { CSFDCreatorRole, CSFDCreatorScreening, CSFDFilmography } from '../dto/creator';
 import type { CSFDColorRating, CSFDFilmTypes } from '../dto/global';
 import type { CSFDColors } from '../dto/user-ratings';
 import { addProtocol, parseColor, parseDate, parseFilmType, parseIdFromUrl } from './global.helper';
@@ -76,9 +76,26 @@ const getCreatorFilmNotes = (info: HTMLElement | null): string[] =>
     .map((note) => note.trim())
     .filter(Boolean);
 
-export const getCreatorFilms = (el: HTMLElement | null): CSFDCreatorScreening[] => {
-  // Optimization: Use querySelector instead of querySelectorAll(...)[0]
-  const box = el?.querySelector('.updated-box');
+// Each role's section has the same number in every language; its heading is translated and gendered
+const CAREER_BOX_ROLES: Record<number, CSFDCreatorRole> = {
+  1: 'actors',
+  2: 'directors',
+  3: 'music',
+  4: 'writers',
+  5: 'basedOn',
+  6: 'cinematography',
+  7: 'producers',
+  8: 'filmEditing',
+  9: 'sound',
+  10: 'productionDesign',
+  11: 'makeup',
+  12: 'costumeDesign',
+  13: 'createdBy',
+  14: 'performers',
+  15: 'casting'
+};
+
+const getCareerBoxFilms = (box: HTMLElement | null): CSFDCreatorScreening[] => {
   const filmNodes = box?.querySelectorAll('table tr') ?? [];
   const withEpisodes = new Set(
     (box?.querySelectorAll('tbody[id*="-episodes-"]') ?? []).map((tbody) =>
@@ -117,4 +134,18 @@ export const getCreatorFilms = (el: HTMLElement | null): CSFDCreatorScreening[] 
   // Remove empty objects
   const filmsUnique = films.filter(Boolean) as CSFDCreatorScreening[];
   return filmsUnique;
+};
+
+export const getCreatorFilms = (el: HTMLElement | null): CSFDCreatorScreening[] =>
+  // Optimization: Use querySelector instead of querySelectorAll(...)[0]
+  getCareerBoxFilms(el?.querySelector('.updated-box') ?? null);
+
+export const getCreatorFilmography = (el: HTMLElement | null): CSFDFilmography => {
+  const filmography: CSFDFilmography = {};
+  for (const box of el?.querySelectorAll('.updated-box') ?? []) {
+    const number = box.querySelector('[id*="careerBox-"]')?.id.match(/careerBox-(\d+)/)?.[1];
+    const role = CAREER_BOX_ROLES[Number(number)];
+    if (role) filmography[role] = getCareerBoxFilms(box);
+  }
+  return filmography;
 };

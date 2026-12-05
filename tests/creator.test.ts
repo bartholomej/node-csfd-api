@@ -4,6 +4,7 @@ import type { CSFDCreatorScreening } from '../src/dto/creator';
 import {
   getCreatorBio,
   getCreatorBirthdayInfo,
+  getCreatorFilmography,
   getCreatorFilms,
   getCreatorName,
   getCreatorPhoto
@@ -81,6 +82,32 @@ describe("Creator's films", () => {
   test('Year second movie', () => {
     const films = getCreatorFilms(filmsNode) as CSFDCreatorScreening[];
     expect(films[1].year).toEqual<number>(2015);
+  });
+});
+
+describe("Creator's filmography", () => {
+  test('Every role in the order of the profile', () => {
+    const filmography = getCreatorFilmography(filmsNode);
+    expect(Object.keys(filmography)).toEqual<string[]>([
+      'directors',
+      'writers',
+      'actors',
+      'producers',
+      'cinematography',
+      'filmEditing',
+      'performers'
+    ]);
+  });
+
+  test('The first role is the films', () => {
+    const filmography = getCreatorFilmography(filmsNode);
+    expect(filmography.directors).toEqual(getCreatorFilms(filmsNode));
+  });
+
+  test('Films of another role', () => {
+    const { writers } = getCreatorFilmography(filmsNode);
+    expect(writers?.length).toEqual<number>(22);
+    expect(writers?.[0].title).toEqual<string>('Další (ne)zdary Cliffa Boothe');
   });
 });
 
@@ -245,6 +272,35 @@ describe("Creator's films", () => {
   test('First film from first section', () => {
     const films = getCreatorFilms(filmsNodeComposer) as CSFDCreatorScreening[];
     expect(films[0].title).toEqual<string>('Spolu');
+  });
+
+  test('Filmography of a composer', () => {
+    const filmography = getCreatorFilmography(filmsNodeComposer);
+    expect(Object.keys(filmography)).toEqual<string[]>(['music']);
+  });
+});
+
+describe('Filmography edge cases', () => {
+  test('Actor', () => {
+    const filmography = getCreatorFilmography(filmsNodeActor);
+    expect(Object.keys(filmography)).toEqual<string[]>(['actors', 'performers', 'writers']);
+  });
+
+  test('A section ČSFD numbers in a way we do not know is left out', () => {
+    const el = parse(`
+      <div class="creator-filmography"><section class="updated-box">
+        <select id="frm-sort-careerBox-99-sort-sort"></select>
+        <table><tbody><tr>
+          <td class="year">2020</td>
+          <td class="name"><h3 class="film-title-inline"><a href="/film/1-film/prehled/" class="film-title-name">Film</a></h3></td>
+        </tr></tbody></table>
+      </section></div>
+    `);
+    expect(getCreatorFilmography(el)).toEqual({});
+  });
+
+  test('Null', () => {
+    expect(getCreatorFilmography(null)).toEqual({});
   });
 });
 

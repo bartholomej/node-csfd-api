@@ -6,6 +6,7 @@ import { extractId } from '../helpers/global.helper';
 import {
   getCreatorBio,
   getCreatorBirthdayInfo,
+  getCreatorFilmography,
   getCreatorFilms,
   getCreatorName,
   getCreatorPhoto
@@ -39,7 +40,8 @@ export class CreatorScraper {
       photo: getCreatorPhoto(asideEl),
       age: birthdayInfo?.age || null,
       bio: getCreatorBio(asideEl),
-      films: getCreatorFilms(filmsNode)
+      films: getCreatorFilms(filmsNode),
+      filmography: getCreatorFilmography(filmsNode)
     };
   }
 }

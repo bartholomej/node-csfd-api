@@ -8,10 +8,36 @@ export interface CSFDCreator {
   photo: string;
   age: number | string;
   bio: string;
+  /** The first role on the profile, the creator's main one */
   films: CSFDCreatorScreening[];
+  /** Every role on the profile */
+  filmography: CSFDFilmography;
 }
 
 export interface CSFDCreatorScreening extends Omit<CSFDScreening, 'url'> {
   /** ČSFD's notes on the credit, e.g. "archivní záběry", "vypravěč", "průvodce" */
   notes: string[];
 }
+
+/**
+ * Named like a movie's `creators`. `createdBy` is the creator of a series, `performers` are
+ * appearances as oneself, mostly in documentaries.
+ */
+export type CSFDCreatorRole =
+  | 'actors'
+  | 'directors'
+  | 'music'
+  | 'writers'
+  | 'basedOn'
+  | 'cinematography'
+  | 'producers'
+  | 'filmEditing'
+  | 'sound'
+  | 'productionDesign'
+  | 'makeup'
+  | 'costumeDesign'
+  | 'createdBy'
+  | 'performers'
+  | 'casting';
+
+export type CSFDFilmography = Partial<Record<CSFDCreatorRole, CSFDCreatorScreening[]>>;
