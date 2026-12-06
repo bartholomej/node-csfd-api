@@ -1,6 +1,7 @@
 import { parse } from 'node-html-parser';
 import { describe, expect, test } from 'vitest';
-import type { CSFDCreatorScreening } from '../src/dto/creator';
+import type { CSFDCreatorCategory, CSFDCreatorScreening } from '../src/dto/creator';
+import type { CSFDFilmTypes } from '../src/dto/global';
 import {
   getCreatorBio,
   getCreatorBirthdayInfo,
@@ -227,6 +228,79 @@ describe("Creator's films", () => {
     expect(film.title).toEqual<string>('Zázračná planeta');
     expect(film.type).toEqual<string>('series');
     expect(film.notes).toEqual<string[]>(['vypravěč', 'průvodce']);
+  });
+});
+
+describe('Tables of a role', () => {
+  const { actors } = getCreatorFilmography(filmsNodeActor);
+  const { directors, performers } = getCreatorFilmography(filmsNode);
+  const byId = (films: CSFDCreatorScreening[] | undefined, id: number) =>
+    films?.find((f) => f.id === id);
+
+  test('Every film has the table it is listed in, in the order of the profile', () => {
+    expect([...new Set(actors?.map((f) => f.category))]).toEqual<CSFDCreatorCategory[]>([
+      'film',
+      'series',
+      'documentary',
+      'music-video',
+      'short'
+    ]);
+  });
+
+  test('Only feature films are in the films table', () => {
+    expect(actors?.filter((f) => f.category === 'film').length).toEqual<number>(54);
+    expect(byId(actors, 1106475)?.category).toEqual<CSFDCreatorCategory>('documentary');
+    expect(byId(directors, 1052345)?.category).toEqual<CSFDCreatorCategory>('short');
+  });
+
+  test('An unlabelled music video and show take the type of their table', () => {
+    expect(byId(actors, 54762)?.type).toEqual<CSFDFilmTypes>('music-video');
+    expect(byId(performers, 1165725)?.type).toEqual<CSFDFilmTypes>('tv-show');
+  });
+
+  test("A row's own label wins over its table", () => {
+    const film = byId(actors, 1784362);
+    expect(film?.type).toEqual<CSFDFilmTypes>('tv-film');
+    expect(film?.category).toEqual<CSFDCreatorCategory>('documentary');
+  });
+
+  const table = (heading: string) =>
+    getCreatorFilms(
+      parse(`
+        <div class="creator-filmography"><section class="updated-box"><table>
+          <thead><tr><th colspan="2">${heading}</th></tr></thead>
+          <tbody><tr>
+            <td class="year">1973</td>
+            <td class="name"><h3 class="film-title-inline"><a href="/film/69853-kojak/prehled/" class="film-title-name">Kojak</a></h3></td>
+          </tr></tbody>
+        </table></section></div>
+      `)
+    )[0];
+
+  test.each<[string, string, string, CSFDCreatorCategory, CSFDFilmTypes]>([
+    ['Filmy', 'Movies', 'Filmy', 'film', 'film'],
+    ['Krátkometrážní', 'Short', 'Krátkometrážny', 'short', 'film'],
+    ['Seriály', 'Series', 'Seriály', 'series', 'series'],
+    ['Pořady', 'Shows', 'Relácie', 'tv-show', 'tv-show'],
+    ['Dokumentární', 'Documentaries', 'Dokumentárne', 'documentary', 'film'],
+    ['Koncerty', 'Concerts', 'Koncerty', 'concert', 'concert'],
+    ['Divadelní záznam', 'Theatrical recording', 'Divadelný záznam', 'theatrical', 'theatrical'],
+    ['Hudební videoklipy', 'Music videos', 'Hudobné videoklipy', 'music-video', 'music-video'],
+    [
+      'Video kompilace',
+      'Video compilation',
+      'Video kompilácie',
+      'video-compilation',
+      'video-compilation'
+    ]
+  ])('%s / %s / %s → %s, unlabelled %s', (cs, en, sk, category, type) => {
+    for (const heading of [cs, en, sk]) {
+      expect(table(heading)).toMatchObject({ category, type });
+    }
+  });
+
+  test('A heading we do not know', () => {
+    expect(table('Festivalové')).toMatchObject({ category: null, type: 'film' });
   });
 });
 

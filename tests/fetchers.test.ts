@@ -352,7 +352,8 @@ describe('Live: Creator page', () => {
       year: 1934,
       type: 'film',
       colorRating: 'good',
-      notes: []
+      notes: [],
+      category: 'film'
     });
   });
   test('Biography', () => {

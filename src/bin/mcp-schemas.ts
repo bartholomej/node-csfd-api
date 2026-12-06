@@ -77,6 +77,10 @@ const creatorFilms = z.array(
     colorRating: nullish(z.string()),
     notes: nullish(z.array(z.string())).describe(
       'Notes on the credit, e.g. "archivní záběry" (archive footage), "vypravěč" (narrator)'
+    ),
+    category: nullish(z.string()).describe(
+      'Table it is listed in on the profile: film, short, series, tv-show, documentary, ' +
+        'concert, theatrical, music-video or video-compilation'
     )
   })
 );

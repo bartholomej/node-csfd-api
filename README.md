@@ -297,7 +297,7 @@ console.log(creator.birthday); // Birth date
 // ... many more properties, see example
 ```
 
-`films` is the first role on the profile, the creator's main one. `filmography` has every role, keyed like a movie's `creators`: `directors`, `writers`, `actors`, `music`, `cinematography`, `producers`, `filmEditing`, `sound`, `productionDesign`, `costumeDesign`, `makeup`, `casting`, `basedOn`, plus `createdBy` (of a series) and `performers` (appearing as oneself). Each title has its `type` and ČSFD's `notes` on the credit, such as `archivní záběry` (archive footage) or `vypravěč` (narrator).
+`films` is the first role on the profile, the creator's main one. `filmography` has every role, keyed like a movie's `creators`: `directors`, `writers`, `actors`, `music`, `cinematography`, `producers`, `filmEditing`, `sound`, `productionDesign`, `costumeDesign`, `makeup`, `casting`, `basedOn`, plus `createdBy` (of a series) and `performers` (appearing as oneself). Each title has its `type` and ČSFD's `notes` on the credit, such as `archivní záběry` (archive footage) or `vypravěč` (narrator). ČSFD splits every role into tables, and `category` says which one a title is in: `film`, `short`, `series`, `tv-show`, `documentary`, `concert`, `theatrical`, `music-video` or `video-compilation`. Making-ofs and portraits of other people are `documentary`, deleted scenes `short`, so `category === 'film'` leaves the feature films.
 
 <details>
   <summary>🔎 Click here to see full result example</summary>
@@ -318,7 +318,8 @@ console.log(creator.birthday); // Birth date
       year: 2019,
       type: 'film',
       colorRating: 'good',
-      notes: []
+      notes: [],
+      category: 'film'
     },
     {
       id: 362228,
@@ -326,7 +327,8 @@ console.log(creator.birthday); // Birth date
       year: 2015,
       type: 'film',
       colorRating: 'good',
-      notes: []
+      notes: [],
+      category: 'film'
     },
     {
       id: 294824,
@@ -334,7 +336,8 @@ console.log(creator.birthday); // Birth date
       year: 2012,
       type: 'film',
       colorRating: 'good',
-      notes: []
+      notes: [],
+      category: 'film'
     },
     {
       id: 117077,
@@ -342,7 +345,8 @@ console.log(creator.birthday); // Birth date
       year: 2009,
       type: 'film',
       colorRating: 'good',
-      notes: []
+      notes: [],
+      category: 'film'
     },
     {
       id: 229384,
@@ -350,7 +354,8 @@ console.log(creator.birthday); // Birth date
       year: 2007,
       type: 'film',
       colorRating: 'average',
-      notes: []
+      notes: [],
+      category: 'film'
     },
     {
       id: 178904,
@@ -358,7 +363,8 @@ console.log(creator.birthday); // Birth date
       year: 2005,
       type: 'film',
       colorRating: 'good',
-      notes: []
+      notes: [],
+      category: 'film'
     },
     {
       id: 136304,
@@ -366,16 +372,26 @@ console.log(creator.birthday); // Birth date
       year: 2004,
       type: 'film',
       colorRating: 'good',
-      notes: []
+      notes: [],
+      category: 'film'
     },
-    { id: 43483, title: 'Kill Bill', year: 2003, type: 'film', colorRating: 'good', notes: [] },
+    {
+      id: 43483,
+      title: 'Kill Bill',
+      year: 2003,
+      type: 'film',
+      colorRating: 'good',
+      notes: [],
+      category: 'film'
+    },
     {
       id: 8850,
       title: 'Jackie Brown',
       year: 1997,
       type: 'film',
       colorRating: 'good',
-      notes: []
+      notes: [],
+      category: 'film'
     },
     {
       id: 7743,
@@ -383,7 +399,8 @@ console.log(creator.birthday); // Birth date
       year: 1995,
       type: 'film',
       colorRating: 'good',
-      notes: []
+      notes: [],
+      category: 'film'
     },
     {
       id: 8852,
@@ -391,7 +408,8 @@ console.log(creator.birthday); // Birth date
       year: 1994,
       type: 'film',
       colorRating: 'good',
-      notes: []
+      notes: [],
+      category: 'film'
     }
   ],
   filmography: {
@@ -405,7 +423,8 @@ console.log(creator.birthday); // Birth date
         year: 2019,
         type: 'film',
         colorRating: 'good',
-        notes: []
+        notes: [],
+        category: 'film'
       }
       // ...
     ],

@@ -1,4 +1,4 @@
-import type { CSFDScreening } from './global';
+import type { CSFDFilmTypes, CSFDScreening } from './global';
 
 export interface CSFDCreator {
   id: number;
@@ -17,7 +17,19 @@ export interface CSFDCreator {
 export interface CSFDCreatorScreening extends Omit<CSFDScreening, 'url'> {
   /** ČSFD's notes on the credit, e.g. "archivní záběry", "vypravěč", "průvodce" */
   notes: string[];
+  /** The table it is listed in on the profile, `null` under a heading this library doesn't know */
+  category: CSFDCreatorCategory | null;
 }
+
+/** ČSFD splits each role into tables: Filmy, Krátkometrážní, Seriály, Pořady, Dokumentární, … */
+export type CSFDCreatorCategory =
+  | 'film'
+  | 'short'
+  | 'documentary'
+  | Extract<
+      CSFDFilmTypes,
+      'series' | 'tv-show' | 'concert' | 'theatrical' | 'music-video' | 'video-compilation'
+    >;
 
 /**
  * Named like a movie's `creators`. `createdBy` is the creator of a series, `performers` are
