@@ -350,7 +350,9 @@ describe('Live: Creator page', () => {
       id: 3106,
       title: 'Hej-rup!',
       year: 1934,
-      colorRating: 'good'
+      type: 'film',
+      colorRating: 'good',
+      notes: []
     });
   });
   test('Biography', () => {
