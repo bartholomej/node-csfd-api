@@ -1,11 +1,12 @@
 import { parse } from 'node-html-parser';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { csfd, Csfd } from '../src';
-import type { CSFDStars } from '../src/dto/global';
+import type { CSFDFilmTypes, CSFDStars } from '../src/dto/global';
 import * as fetchers from '../src/fetchers';
 import {
   getDuration,
   parseDate,
+  parseFilmType,
   parseISO8601Duration,
   parseLastIdFromUrl,
   parseStars
@@ -129,6 +130,32 @@ describe('Stars parsing', () => {
 
   test('Missing element', () => {
     expect(parseStars(null)).toEqual<CSFDStars>(0);
+  });
+});
+
+describe('Film type parsing', () => {
+  test.each<[string, string, string, CSFDFilmTypes]>([
+    ['TV film', 'TV movie', 'TV film', 'tv-film'],
+    ['pořad', 'show', 'relácia', 'tv-show'],
+    ['seriál', 'series', 'seriál', 'series'],
+    ['série', 'season', 'séria', 'season'],
+    ['epizoda', 'episode', 'epizóda', 'episode'],
+    ['divadelní záznam', 'theatrical recording', 'divadelný záznam', 'theatrical'],
+    ['koncert', 'concert', 'koncert', 'concert'],
+    ['studentský film', 'student film', 'študentský film', 'student-film'],
+    ['amatérský film', 'amateur film', 'amatérsky film', 'amateur-film'],
+    ['hudební videoklip', 'music video', 'hudobný videoklip', 'music-video'],
+    ['video kompilace', 'video compilation', 'video kompilácia', 'video-compilation']
+  ])('%s / %s / %s → %s', (cs, en, sk, expected) => {
+    expect([parseFilmType(cs), parseFilmType(en), parseFilmType(sk)]).toEqual([
+      expected,
+      expected,
+      expected
+    ]);
+  });
+
+  test('An unknown label is a film', () => {
+    expect(parseFilmType('festival title')).toEqual<CSFDFilmTypes>('film');
   });
 });
 

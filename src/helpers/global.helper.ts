@@ -106,7 +106,26 @@ const FILM_TYPES: Record<string, CSFDFilmTypes> = {
   'hudební videoklip': 'music-video',
   epizoda: 'episode',
   'video kompilace': 'video-compilation',
-  film: 'film'
+  film: 'film',
+  'TV movie': 'tv-film',
+  show: 'tv-show',
+  series: 'series',
+  'theatrical recording': 'theatrical',
+  concert: 'concert',
+  season: 'season',
+  'student film': 'student-film',
+  'amateur film': 'amateur-film',
+  'music video': 'music-video',
+  episode: 'episode',
+  'video compilation': 'video-compilation',
+  relácia: 'tv-show',
+  'divadelný záznam': 'theatrical',
+  séria: 'season',
+  'študentský film': 'student-film',
+  'amatérsky film': 'amateur-film',
+  'hudobný videoklip': 'music-video',
+  epizóda: 'episode',
+  'video kompilácia': 'video-compilation'
 };
 
 export const parseFilmType = (type: string): CSFDFilmTypes => {
