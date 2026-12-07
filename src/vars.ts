@@ -88,6 +88,34 @@ export const chartUrl = (
 ): string =>
   `${getUrlByLanguage(options?.language)}/zebricky/${CHART_TYPES[type]}/${CHART_CATEGORIES[category]}/${from ? `?from=${from}` : ''}`;
 
+const SELECTION_TYPES: Record<CSFDChartType, number> = { movies: 1, series: 3 };
+
+const rot13 = (text: string): string =>
+  text.replace(/[a-z]/gi, (char) => {
+    const a = char <= 'Z' ? 65 : 97;
+    return String.fromCharCode(a + ((char.charCodeAt(0) - a + 13) % 26));
+  });
+
+// ČSFD's own selection reads its filter as JSON in base64, its letters then shifted by ROT13
+export const chartSelectionUrl = (
+  type: CSFDChartType,
+  years: { yearFrom?: number; yearTo?: number },
+  page = 1,
+  options: Options = {}
+): string => {
+  const filter: Record<string, number | number[] | null> = {
+    type: SELECTION_TYPES[type],
+    country_id: null,
+    genre: [],
+    year_from: years.yearFrom ?? null,
+    year_to: years.yearTo ?? null,
+    actor: [],
+    director: []
+  };
+  const query = `filter=${rot13(btoa(JSON.stringify(filter)))}`;
+  return `${getUrlByLanguage(options?.language)}/zebricky/vlastni-vyber/?${page > 1 ? `page=${page}&` : ''}${query}`;
+};
+
 // Search URLs
 export const searchUrl = (text: string, options: Options): string =>
   `${getUrlByLanguage(options?.language)}/hledat/?q=${encodeURIComponent(text)}`;

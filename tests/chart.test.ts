@@ -17,6 +17,7 @@ import {
   getChartYear
 } from '../src/helpers/chart.helper';
 import { ChartScraper } from '../src/services/chart.service';
+import { chartSelectionUrl } from '../src/vars';
 import { chartMock } from './mocks/chart.html';
 import { chartEnMock } from './mocks/chart-en.html';
 import { chartFavoriteMock } from './mocks/chart-favorite.html';
@@ -281,6 +282,94 @@ describe('ChartScraper', () => {
   });
 });
 
+describe('ChartScraper by years', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  // ČSFD's selection of `length` places, a hundred a page and an empty page past the end
+  const selection =
+    (length: number) =>
+    async (url: string): Promise<string> => {
+      const from = (+(new URL(url).searchParams.get('page') ?? 1) - 1) * 100 + 1;
+      return page(from, Math.max(0, Math.min(100, length - from + 1)));
+    };
+  const pageOf = (url: string) => new URL(url).searchParams.get('page');
+
+  test('The first hundred places by default, in one request', async () => {
+    const spy = vi.spyOn(fetchers, 'fetchPage').mockImplementation(selection(250));
+    const chart = await new ChartScraper().chart('movies', 'best', {
+      yearFrom: 2025,
+      yearTo: 2025
+    });
+
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy.mock.calls[0][0]).toBe(
+      chartSelectionUrl('movies', { yearFrom: 2025, yearTo: 2025 })
+    );
+    expect(chart.map((item) => item.position)).toEqual(
+      Array.from({ length: 100 }, (_, i) => i + 1)
+    );
+  });
+
+  test('Further hundreds from ?page=2', async () => {
+    const spy = vi.spyOn(fetchers, 'fetchPage').mockImplementation(selection(250));
+    const chart = await new ChartScraper().chart('movies', 'best', { yearFrom: 2025, limit: 150 });
+
+    expect(spy.mock.calls.map(([url]) => pageOf(url))).toEqual([null, '2']);
+    expect(chart).toHaveLength(150);
+    expect(chart.at(-1).position).toBe(150);
+  });
+
+  test('Ends at a short last page without asking for the next', async () => {
+    const spy = vi.spyOn(fetchers, 'fetchPage').mockImplementation(selection(151));
+    const chart = await new ChartScraper().chart('movies', 'best', { yearTo: 1900, limit: 1000 });
+
+    expect(spy).toHaveBeenCalledTimes(2);
+    expect(chart).toHaveLength(151);
+  });
+
+  test('Ends at an empty page', async () => {
+    const spy = vi.spyOn(fetchers, 'fetchPage').mockImplementation(selection(200));
+    const chart = await new ChartScraper().chart('movies', 'best', { yearFrom: 2025, limit: 1000 });
+
+    expect(spy).toHaveBeenCalledTimes(3);
+    expect(chart).toHaveLength(200);
+  });
+
+  test('Stops when ČSFD serves the first page again', async () => {
+    const spy = vi.spyOn(fetchers, 'fetchPage').mockResolvedValue(page(1, 100));
+    const chart = await new ChartScraper().chart('movies', 'best', { yearFrom: 2025, limit: 300 });
+
+    expect(spy).toHaveBeenCalledTimes(2);
+    expect(chart).toHaveLength(100);
+  });
+
+  test('A series selection holds series, in the asked language', async () => {
+    const spy = vi.spyOn(fetchers, 'fetchPage').mockImplementation(selection(5));
+    const [item] = await new ChartScraper().chart(
+      'series',
+      'best',
+      { yearFrom: 2020 },
+      { language: 'en' }
+    );
+
+    expect(spy.mock.calls[0][0]).toBe(
+      chartSelectionUrl('series', { yearFrom: 2020 }, 1, { language: 'en' })
+    );
+    expect(item).toMatchObject({ type: 'series', url: 'https://www.csfd.cz/en/film/1/prehled/' });
+  });
+
+  test.each(['worst', 'favorite', 'controversial'] as const)(
+    'Refuses years in the %s chart',
+    async (category) => {
+      const spy = vi.spyOn(fetchers, 'fetchPage');
+      await expect(
+        new ChartScraper().chart('movies', category, { yearFrom: 2025 })
+      ).rejects.toThrow('Only the best chart');
+      expect(spy).not.toHaveBeenCalled();
+    }
+  );
+});
+
 describe('Csfd.chart', () => {
   afterEach(() => vi.restoreAllMocks());
 
@@ -318,5 +407,15 @@ describe('Live: charts', () => {
     const [item] = await csfd.chart('series', 'favorite', { limit: 1 });
     expect(item).toMatchObject({ position: 1, type: 'series', rating: null, ratingCount: null });
     expect(item.fans).toBeGreaterThan(1000);
+  });
+
+  test('The best films of a year, across two pages', async () => {
+    const chart = await csfd.chart('movies', 'best', { yearFrom: 2025, yearTo: 2025, limit: 101 });
+    expect(chart.map((item) => item.position)).toEqual(
+      Array.from({ length: 101 }, (_, i) => i + 1)
+    );
+    expect(new Set(chart.map((item) => item.id)).size).toBe(101);
+    expect(chart.every((item) => item.year === 2025)).toBe(true);
+    expect(chart[0].rating).toBeGreaterThan(80);
   });
 });

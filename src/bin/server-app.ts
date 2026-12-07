@@ -465,14 +465,27 @@ export function createApp({ apiKey, apiKeyName }: ServerOptions) {
       logMessage('warn', log, c);
       return c.json(log, 400);
     }
-    const limit = Number(c.req.query('limit'));
+    const positive = (name: string) => {
+      const value = Number(c.req.query(name));
+      return Number.isInteger(value) && value > 0 ? value : undefined;
+    };
+    const yearFrom = positive('yearFrom');
+    const yearTo = positive('yearTo');
+    if ((yearFrom || yearTo) && category !== 'best') {
+      const log: ErrorLog = {
+        error: Errors.CHART_INVALID,
+        message: `Only the best chart takes yearFrom and yearTo, not ${category}.`
+      };
+      logMessage('warn', log, c);
+      return c.json(log, 400);
+    }
     const language = languageParam(c);
 
     try {
       const result = await csfd.chart(
         type,
         category,
-        { limit: Number.isInteger(limit) && limit > 0 ? limit : undefined },
+        { limit: positive('limit'), yearFrom, yearTo },
         { language }
       );
       logSuccess(c, `/chart/${type}/${category}`, language);

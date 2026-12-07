@@ -455,6 +455,7 @@ import { csfd } from 'node-csfd-api';
 const best = await csfd.chart('movies', 'best'); // places 1–99
 const worstSeries = await csfd.chart('series', 'worst', { limit: 10 });
 const top300 = await csfd.chart('movies', 'best', { limit: 300 });
+const best2025 = await csfd.chart('movies', 'best', { yearFrom: 2025, yearTo: 2025 }); // places 1–100
 
 console.log(best[0].title); // Vykoupení z věznice Shawshank
 console.log(best[0].rating); // 95.4
@@ -463,6 +464,7 @@ console.log(best[0].rating); // 95.4
 - `type`: `'movies'` or `'series'`
 - `category`: `'best'`, `'worst'`, `'favorite'` or `'controversial'`
 - `config.limit`: how many places from the top. By default it's ČSFD's first page, places 1–99, in one request. Each further hundred takes another request, and the whole chart of 1000 places takes ten.
+- `config.yearFrom`, `config.yearTo`: only titles from these years, both included; either end can stay open. Only the best chart takes years. ČSFD ranks them in its own selection ([Vlastní výběr](https://www.csfd.cz/zebricky/vlastni-vyber/)), a hundred places a page and not cut at 1000, so `limit` defaults to 100 there.
 
 The favourite chart ranks by fans: its items have `fans` and no `rating` or `ratingCount`.
 
@@ -1015,7 +1017,7 @@ Start the server with Docker (above), `csfd server` or `npx node-csfd-api server
 | `/cinemas`               | Today's showtimes in Praha | `/cinemas`                           |
 | `/chart/:type/:category` | Movie or series chart      | `/chart/movies/best?limit=100`       |
 
-All endpoints accept `?language=cs|en|sk`. User ratings and reviews also accept `page`, `allPages`, `allPagesDelay`, `includesOnly` and `excludes` (comma-separated, e.g. `?excludes=episode,season`). Charts take `movies` or `series` and `best`, `worst`, `favorite` or `controversial`, plus an optional `limit` (places 1–99 without it).
+All endpoints accept `?language=cs|en|sk`. User ratings and reviews also accept `page`, `allPages`, `allPagesDelay`, `includesOnly` and `excludes` (comma-separated, e.g. `?excludes=episode,season`). Charts take `movies` or `series` and `best`, `worst`, `favorite` or `controversial`, plus an optional `limit` (places 1–99 without it). The best chart also takes `yearFrom` and `yearTo`, e.g. `/chart/movies/best?yearFrom=2025&yearTo=2025`.
 
 **Configuration** (environment variables):
 

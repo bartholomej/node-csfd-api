@@ -359,7 +359,7 @@ export function createMcpServer(): McpServer {
     {
       title: 'Get Chart',
       description:
-        "Retrieves one of CSFD's charts of movies or TV series: the best or worst rated, the most favourite or the most controversial. Returns the places in order with ID, title, year, rating, genres, countries, directors and actors. Without a limit it returns the first page, places 1–99, in one request to CSFD; each further hundred costs another request.",
+        "Retrieves one of CSFD's charts of movies or TV series: the best or worst rated, the most favourite or the most controversial. Returns the places in order with ID, title, year, rating, genres, countries, directors and actors. Without a limit it returns the first page, places 1–99, in one request to CSFD; each further hundred costs another request. The best chart can be narrowed to years, e.g. the best films of 2025 with yearFrom and yearTo both 2025; its first page then holds places 1–100.",
       inputSchema: {
         type: z.enum(['movies', 'series']).describe('Movies or TV series'),
         category: z
@@ -373,7 +373,17 @@ export function createMcpServer(): McpServer {
           .min(1)
           .max(1000)
           .optional()
-          .describe('How many places from the top (default 99, max 1000)')
+          .describe('How many places from the top (default 99, or 100 with years; max 1000)'),
+        yearFrom: z
+          .number()
+          .int()
+          .optional()
+          .describe('Only titles from this year on; best chart only'),
+        yearTo: z
+          .number()
+          .int()
+          .optional()
+          .describe('Only titles up to this year, included; best chart only')
       },
       outputSchema: chartOutput,
       annotations: {
@@ -382,9 +392,9 @@ export function createMcpServer(): McpServer {
         openWorldHint: false
       }
     },
-    async ({ type, category, limit }) => {
+    async ({ type, category, limit, yearFrom, yearTo }) => {
       try {
-        const results = await csfd.chart(type, category, { limit });
+        const results = await csfd.chart(type, category, { limit, yearFrom, yearTo });
         return {
           structuredContent: { results },
           content: [

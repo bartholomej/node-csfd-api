@@ -109,6 +109,23 @@ describe('MCP tools return data their output schema accepts', () => {
     await callWith(chartFavoriteMock, 'get_chart', { type: 'series', category: 'favorite' });
   });
 
+  test('get_chart: the best of a year', async () => {
+    await callWith(chartMock, 'get_chart', {
+      type: 'movies',
+      category: 'best',
+      yearFrom: 2025,
+      yearTo: 2025
+    });
+  });
+
+  test('get_chart refuses years in another chart than the best', async () => {
+    const result = await client.callTool({
+      name: 'get_chart',
+      arguments: { type: 'movies', category: 'worst', yearFrom: 2025 }
+    });
+    expect(result.isError).toBe(true);
+  });
+
   test('get_chart refuses an unknown category', async () => {
     const result = await client.callTool({
       name: 'get_chart',

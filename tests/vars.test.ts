@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
+  chartSelectionUrl,
   chartUrl,
   cinemasUrl,
   creatorUrl,
@@ -20,6 +21,28 @@ describe('Vars Charts', () => {
     expect(chartUrl('movies', 'worst', 0, { language: 'en' })).toBe(
       'https://www.csfd.cz/en/zebricky/filmy/nejhorsi/'
     );
+  });
+  test('Assemble chartSelectionUrl as ČSFD links it', () => {
+    expect(chartSelectionUrl('movies', { yearFrom: 2025 })).toBe(
+      'https://www.csfd.cz/zebricky/vlastni-vyber/?filter=rlW0rKOyVwbkYPWwo3IhqUW5K2yxVwchqJkfYPWaMJ5lMFV6J10fVayyLKWsMaWioFV6ZwNlAFjvrJIupy90olV6oaIfoPjvLJA0o3VvBygqYPWxnKWyL3EipvV6J119'
+    );
+    expect(chartSelectionUrl('movies', { yearFrom: 2025, yearTo: 2025 }, 2)).toBe(
+      'https://www.csfd.cz/zebricky/vlastni-vyber/?page=2&filter=rlW0rKOyVwbkYPWwo3IhqUW5K2yxVwchqJkfYPWaMJ5lMFV6J10fVayyLKWsMaWioFV6ZwNlAFjvrJIupy90olV6ZwNlAFjvLJA0o3VvBygqYPWxnKWyL3EipvV6J119'
+    );
+  });
+  test('chartSelectionUrl filters series and languages', () => {
+    const url = new URL(chartSelectionUrl('series', { yearTo: 1999 }, 1, { language: 'sk' }));
+    expect(url.pathname).toBe('/sk/zebricky/vlastni-vyber/');
+    const rot13 = (text: string) =>
+      text.replace(/[a-z]/gi, (char) => {
+        const a = char <= 'Z' ? 65 : 97;
+        return String.fromCharCode(a + ((char.charCodeAt(0) - a + 13) % 26));
+      });
+    expect(JSON.parse(atob(rot13(url.searchParams.get('filter'))))).toMatchObject({
+      type: 3,
+      year_from: null,
+      year_to: 1999
+    });
   });
 });
 

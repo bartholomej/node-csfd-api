@@ -151,6 +151,26 @@ describe('REST server', () => {
     }
   );
 
+  test('chart takes years', async () => {
+    const spy = vi.spyOn(csfd, 'chart').mockResolvedValue([]);
+    const res = await app.request('/chart/movies/best?yearFrom=2025&yearTo=2025');
+    expect(res.status).toBe(200);
+    expect(spy).toHaveBeenCalledWith(
+      'movies',
+      'best',
+      { limit: undefined, yearFrom: 2025, yearTo: 2025 },
+      { language: undefined }
+    );
+  });
+
+  test('years in another chart than the best return 400', async () => {
+    const spy = vi.spyOn(csfd, 'chart');
+    const res = await app.request('/chart/movies/worst?yearFrom=2025');
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ error: 'CHART_INVALID' });
+    expect(spy).not.toHaveBeenCalled();
+  });
+
   test.each(['/chart/films/best', '/chart/movies/top'])(
     'unknown chart %s returns 400',
     async (url) => {

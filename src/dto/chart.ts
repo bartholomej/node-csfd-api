@@ -10,8 +10,17 @@ export interface CSFDChartConfig {
   /**
    * How many places from the top. By default the first page, places 1–99, in one request; more
    * take a request per hundred. ČSFD's charts end at 1000.
+   *
+   * With years, by default the first hundred places, and the chart goes on past 1000.
    */
   limit?: number;
+  /**
+   * Only titles from this year on. Years narrow only the best chart: ČSFD ranks them in its own
+   * selection (Vlastní výběr), a hundred places a page.
+   */
+  yearFrom?: number;
+  /** Only titles up to this year, the year included. Same year in both for a single year's best. */
+  yearTo?: number;
 }
 
 export interface CSFDChartItem extends CSFDScreening {
