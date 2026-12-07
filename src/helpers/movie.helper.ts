@@ -163,8 +163,12 @@ export const getSeriesAndSeasonTitle = (
   return { seriesName: fullText, seasonName: null };
 };
 
+// Only an episode's code (E01, S01E08) ends the heading in brackets; a title can have its own
 export const getMovieTitle = (el: HTMLElement): string => {
-  return el.querySelector('h1').text.split(`(`)[0].trim();
+  return el
+    .querySelector('h1')
+    .text.trim()
+    .replace(/\s*\((?:S\d+)?E\d+\)$/, '');
 };
 
 export const getMovieGenres = (el: HTMLElement): CSFDGenres[] => {

@@ -146,6 +146,18 @@ describe('Get Movie Title', () => {
     const movie = getMovieTitle(movieNodeRich);
     expect(movie).toEqual<string>('Pán prstenů: Společenstvo Prstenu');
   });
+  test('Title with brackets', () => {
+    const heading = (title: string) => parse(`<h1>\n\t\t${title}\n\t</h1>`);
+    expect(getMovieTitle(heading('Další (ne)zdary Cliffa Boothe'))).toEqual<string>(
+      'Další (ne)zdary Cliffa Boothe'
+    );
+    expect(getMovieTitle(heading('(Ne)zadaní'))).toEqual<string>('(Ne)zadaní');
+  });
+  test('Episode title without its code', () => {
+    const heading = (title: string) => parse(`<h1>\n\t\t${title}\n\t\t (S01E08)\n\t</h1>`);
+    expect(getMovieTitle(heading('Mluvící hlava'))).toEqual<string>('Mluvící hlava');
+    expect(getMovieTitle(parse('<h1>1:23:45 (E01)</h1>'))).toEqual<string>('1:23:45');
+  });
   // test('Empty node', () => {
   //   const movie = getMovieTitle(emptyHtmlNode);
   //   expect(movie).toEqual(null);
