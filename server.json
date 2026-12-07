@@ -7,12 +7,12 @@
     "url": "https://github.com/bartholomej/node-csfd-api",
     "source": "github"
   },
-  "version": "5.18.1",
+  "version": "5.18.2",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "node-csfd-api",
-      "version": "5.18.1",
+      "version": "5.18.2",
       "transport": {
         "type": "stdio"
       },
