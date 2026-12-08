@@ -109,6 +109,8 @@ const buildHeaders = (optionsRequest?: RequestInit): Headers => {
  * @throws {CsfdError} when the page cannot be retrieved. Never returns a
  * placeholder body: letting one reach the parsers turns a plain failure into an
  * unrelated crash deep inside them.
+ *
+ * @hidden
  */
 export const fetchPage = async (url: string, optionsRequest?: RequestInit): Promise<string> => {
   const { headers: _, ...restOptions } = optionsRequest || {};

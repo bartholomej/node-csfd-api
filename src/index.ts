@@ -130,5 +130,5 @@ export const csfd = new Csfd(
 
 export { CsfdError } from './errors';
 export type { CsfdErrorReason } from './errors';
-export { getAnubisCookie, resetAnubisCookie, setAnubisCookie } from './fetchers';
+export { fetchPage, getAnubisCookie, resetAnubisCookie, setAnubisCookie } from './fetchers';
 export type * from './dto';
